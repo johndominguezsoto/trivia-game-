@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Trivia en Español</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .next-btn, .restart-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s ease;
+            display: none;
+        }
+
+        .next-btn:hover, .restart-btn:hover {
+            background: #5568d3;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-screen h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 30px 0;
+        }
+
+        .score-message {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Trivia en Español</h1>
+        <p class="subtitle">¡Pon a prueba tu conocimiento!</p>
+
+        <div id="game-screen">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Pregunta</div>
+                    <div class="stat-value"><span id="current-question">1</span>/10</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Puntaje</div>
+                    <div class="stat-value"><span id="score">0</span></div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-number">Pregunta <span id="q-number">1</span></div>
+                <div class="question-text" id="question-text">Cargando pregunta...</div>
+                <div class="options" id="options-container">
+                    <!-- Las opciones se generarán aquí -->
+                </div>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">Siguiente Pregunta</button>
+        </div>
+
+        <div class="result-screen" id="result-screen">
+            <h2>¡Juego Terminado! 🎉</h2>
+            <div class="final-score"><span id="final-score">0</span>/100</div>
+            <div class="score-message" id="score-message"></div>
+            <button class="restart-btn" style="display: block;" onclick="restartGame()">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Cuál es la capital de España?",
+                options: ["Barcelona", "Madrid", "Sevilla", "Valencia"],
+                correct: 1
+            },
+            {
+                question: "¿Quién escribió 'Don Quijote de la Mancha'?",
+                options: ["Gabriel García Márquez", "Miguel de Cervantes", "Pablo Neruda", "Jorge Luis Borges"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál es el río más largo del mundo?",
+                options: ["Nilo", "Amazonas", "Misisipi", "Yangtsé"],
+                correct: 1
+            },
+            {
+                question: "¿En qué año llegó Cristóbal Colón a América?",
+                options: ["1492", "1500", "1485", "1510"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es el planeta más grande del sistema solar?",
+                options: ["Saturno", "Júpiter", "Urano", "Neptuno"],
+                correct: 1
+            },
+            {
+                question: "¿Qué elemento químico tiene el símbolo 'O'?",
+                options: ["Oro", "Osmio", "Oxígeno", "Olivo"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el océano más grande del mundo?",
+                options: ["Atlántico", "Índico", "Ártico", "Pacífico"],
+                correct: 3
+            },
+            {
+                question: "¿Quién pintó la Mona Lisa?",
+                options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es el animal terrestre más rápido?",
+                options: ["León", "Guepardo", "Tigre", "Águila"],
+                correct: 1
+            },
+            {
+                question: "¿En qué continente está Egipto?",
+                options: ["Asia", "Europa", "África", "América"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuestions = [];
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initGame() {
+            shuffledQuestions = shuffleArray(questions);
+            currentQuestionIndex = 0;
+            score = 0;
+            updateStats();
+            showScreen('game-screen');
+            loadQuestion();
+        }
+
+        function updateStats() {
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('q-number').textContent = currentQuestionIndex + 1;
+            document.getElementById('score').textContent = score;
+        }
+
+        function loadQuestion() {
+            const question = shuffledQuestions[currentQuestionIndex];
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            updateStats();
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = shuffledQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach((button, index) => {
+                button.disabled = true;
+                if (index === question.correct) {
+                    button.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    button.classList.add('incorrect');
+                }
+            });
+
+            if (selectedIndex === question.correct) {
+                score += 10;
+                feedback.textContent = '¡Correcto! 🎉';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = `Incorrecto. La respuesta era: ${question.options[question.correct]}`;
+                feedback.className = 'feedback incorrect';
+            }
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                showResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showResults() {
+            showScreen('result-screen');
+            document.getElementById('final-score').textContent = score;
+            
+            let message = '';
+            if (score === 100) {
+                message = '¡Perfecto! Eres un genio 🏆';
+            } else if (score >= 80) {
+                message = '¡Excelente trabajo! 🌟';
+            } else if (score >= 60) {
+                message = '¡Bien hecho! 👍';
+            } else if (score >= 40) {
+                message = 'No está mal, pero puedes mejorar 💪';
+            } else {
+                message = 'Sigue practicando 📚';
+            }
+            
+            document.getElementById('score-message').textContent = message;
+        }
+
+        function restartGame() {
+            initGame();
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('game-screen').style.display = screenId === 'game-screen' ? 'block' : 'none';
+            document.getElementById('result-screen').style.display = screenId === 'result-screen' ? 'block' : 'none';
+        }
+
+        // Iniciar el juego al cargar la página
+        initGame();
+    </script>
+</body>
+</html>
